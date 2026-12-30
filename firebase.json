@@ -1,0 +1,9 @@
+{
+  "firestore": {
+    "database": "ai-studio-tij-716426bc-173f-4c65-98b2-e2af4c06a13a",
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}

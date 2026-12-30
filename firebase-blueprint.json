@@ -1,0 +1,453 @@
+{
+  "entities": {
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public storefront configuration, branding, contact info, delivery defaults, and legal details.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Singleton settings identifier (1)." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "tagline_fr": { "type": "string", "maxLength": 240 },
+        "description_fr": { "type": "string", "maxLength": 1000 },
+        "address_fr": { "type": "string", "maxLength": 240 },
+        "logo_url": { "type": "string", "maxLength": 500 },
+        "banner_url": { "type": "string", "maxLength": 500 },
+        "brand_color": { "type": "string", "maxLength": 20 },
+        "legal_name": { "type": "string", "maxLength": 180 },
+        "nif": { "type": "string", "maxLength": 64 },
+        "rc_number": { "type": "string", "maxLength": 64 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 240 },
+        "free_shipping_threshold": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "delivery_fee_flat": { "type": "number" },
+        "delivery_eta_days": { "type": "number" },
+        "returns_days": { "type": "number" },
+        "accepts_cod": { "type": "boolean" },
+        "guepex_from_wilaya": { "type": "string", "maxLength": 80 },
+        "announcement": { "type": "string", "maxLength": 300 },
+        "announcement_enabled": { "type": "boolean" },
+        "instagram_url": { "type": "string", "maxLength": 300 },
+        "facebook_url": { "type": "string", "maxLength": 300 },
+        "tiktok_url": { "type": "string", "maxLength": 300 },
+        "returns_note": { "type": "string", "maxLength": 600 }
+      },
+      "required": ["id", "name", "currency", "accepts_cod"]
+    },
+    "Brand": {
+      "title": "Brand",
+      "description": "Cosmetics and skincare brand record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "name_fr": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 600 },
+        "description_fr": { "type": "string", "maxLength": 600 },
+        "logo_url": { "type": "string", "maxLength": 500 },
+        "is_active": { "type": "boolean" },
+        "sort_order": { "type": "number" },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "slug", "name", "is_active"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "name_fr": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 600 },
+        "image_url": { "type": "string", "maxLength": 500 },
+        "sort_order": { "type": "number" },
+        "is_active": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "slug", "name", "is_active"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Beauty product catalogue entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "name_fr": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "description_fr": { "type": "string", "maxLength": 3000 },
+        "ingredients": { "type": "string", "maxLength": 2000 },
+        "ingredients_fr": { "type": "string", "maxLength": 2000 },
+        "usage_instructions": { "type": "string", "maxLength": 2000 },
+        "usage_instructions_fr": { "type": "string", "maxLength": 2000 },
+        "skin_type": { "type": "string", "maxLength": 200 },
+        "skin_type_fr": { "type": "string", "maxLength": 200 },
+        "is_featured": { "type": "boolean" },
+        "is_new_arrival": { "type": "boolean" },
+        "popularity_score": { "type": "number" },
+        "kind": { "type": "string", "enum": ["single", "pack"] },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "category_id": { "type": "string", "maxLength": 128 },
+        "brand_id": { "type": "string", "maxLength": 128 },
+        "published_at": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "slug", "name", "kind", "status"]
+    },
+    "ProductVariant": {
+      "title": "ProductVariant",
+      "description": "Purchasable product SKU, shade, or size.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "product_id": { "type": "string", "maxLength": 128 },
+        "size": { "type": "string", "maxLength": 64 },
+        "color_name": { "type": "string", "maxLength": 80 },
+        "color_hex": { "type": "string", "maxLength": 16 },
+        "sku": { "type": "string", "maxLength": 80 },
+        "price": { "type": "number" },
+        "compare_at_price": { "type": "number" },
+        "stock": { "type": "number" },
+        "weight_grams": { "type": "number" },
+        "sort_order": { "type": "number" },
+        "is_active": { "type": "boolean" }
+      },
+      "required": ["id", "product_id", "price", "stock", "is_active"]
+    },
+    "VariantImage": {
+      "title": "VariantImage",
+      "description": "Image asset attached to a product variant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "variant_id": { "type": "string", "maxLength": 128 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "alt": { "type": "string", "maxLength": 240 },
+        "sort_order": { "type": "number" }
+      },
+      "required": ["id", "variant_id", "url"]
+    },
+    "PackItem": {
+      "title": "PackItem",
+      "description": "Component product inside a bundle pack.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "pack_product_id": { "type": "string", "maxLength": 128 },
+        "item_product_id": { "type": "string", "maxLength": 128 },
+        "quantity": { "type": "number" },
+        "sort_order": { "type": "number" }
+      },
+      "required": ["id", "pack_product_id", "item_product_id", "quantity"]
+    },
+    "SizeGuide": {
+      "title": "SizeGuide",
+      "description": "Product size/shade guide entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "product_id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "headers": { "type": "array", "items": { "type": "string" } },
+        "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+        "size": { "type": "string", "maxLength": 64 },
+        "note": { "type": "string", "maxLength": 400 },
+        "note_fr": { "type": "string", "maxLength": 400 },
+        "sort_order": { "type": "number" }
+      },
+      "required": ["id"]
+    },
+    "DeliveryZone": {
+      "title": "DeliveryZone",
+      "description": "Algerian wilaya delivery rate and stopdesk pricing.",
+      "type": "object",
+      "properties": {
+        "wilaya": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fee": { "type": "number" },
+        "stopdesk_fee": { "type": "number" },
+        "eta_days": { "type": "number" },
+        "is_active": { "type": "boolean" }
+      },
+      "required": ["wilaya", "fee", "eta_days", "is_active"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promo code rule and redemption counter.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "discount_type": { "type": "string", "enum": ["percent", "fixed"] },
+        "discount_value": { "type": "number" },
+        "min_subtotal": { "type": "number" },
+        "max_uses": { "type": "number" },
+        "uses_count": { "type": "number" },
+        "expires_at": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "is_active": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "code", "discount_type", "discount_value", "is_active"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review moderated by store admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "product_id": { "type": "string", "maxLength": 128 },
+        "customer_name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "image_url": { "type": "string", "maxLength": 500 },
+        "is_approved": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "customer_name", "rating", "comment", "is_approved", "created_at"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer COD order containing PII (admin-readable only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "public_token": { "type": "string", "minLength": 36, "maxLength": 36 },
+        "customer_name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "phone": { "type": "string", "minLength": 9, "maxLength": 24 },
+        "wilaya": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "commune": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "minLength": 3, "maxLength": 320 },
+        "note": { "type": "string", "maxLength": 500 },
+        "delivery_method": { "type": "string", "enum": ["home", "stopdesk"] },
+        "stopdesk_id": { "type": "number" },
+        "stopdesk_name": { "type": "string", "maxLength": 160 },
+        "subtotal": { "type": "number" },
+        "discount_amount": { "type": "number" },
+        "coupon_code": { "type": "string", "maxLength": 40 },
+        "delivery_fee": { "type": "number" },
+        "total": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "confirmed",
+            "preparing",
+            "shipped",
+            "delivered",
+            "refused",
+            "cancelled",
+            "returned"
+          ]
+        },
+        "confirmed_at": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "shipped_at": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "delivered_at": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "refused_at": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "refused_reason": { "type": "string", "maxLength": 300 },
+        "carrier": { "type": "string", "maxLength": 80 },
+        "tracking_number": { "type": "string", "maxLength": 120 },
+        "tracking_url": { "type": "string", "maxLength": 500 },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "public_token",
+        "customer_name",
+        "phone",
+        "wilaya",
+        "address",
+        "delivery_method",
+        "subtotal",
+        "delivery_fee",
+        "total",
+        "status",
+        "created_at"
+      ]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item belonging to an order (admin-readable only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "order_id": { "type": "string", "maxLength": 128 },
+        "variant_id": { "type": "string", "maxLength": 128 },
+        "product_name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "variant_label": { "type": "string", "maxLength": 160 },
+        "quantity": { "type": "number" },
+        "unit_price": { "type": "number" }
+      },
+      "required": ["id", "order_id", "variant_id", "product_name", "quantity", "unit_price"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Token-keyed order status snapshot for customer tracking without PII leakage.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "minLength": 36, "maxLength": 36 },
+        "customer_name": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "wilaya": { "type": "string", "maxLength": 80 },
+        "commune": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 320 },
+        "delivery_method": { "type": "string", "enum": ["home", "stopdesk"] },
+        "stopdesk_name": { "type": "string", "maxLength": 160 },
+        "subtotal": { "type": "number" },
+        "discount_amount": { "type": "number" },
+        "coupon_code": { "type": "string", "maxLength": 40 },
+        "delivery_fee": { "type": "number" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "maxLength": 40 },
+        "carrier": { "type": "string", "maxLength": 80 },
+        "tracking_number": { "type": "string", "maxLength": 120 },
+        "tracking_url": { "type": "string", "maxLength": 500 },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["token", "status", "subtotal", "delivery_fee", "total", "created_at"]
+    },
+    "BlockedPhone": {
+      "title": "BlockedPhone",
+      "description": "Blocked phone numbers managed by admins.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "minLength": 9, "maxLength": 24 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["phone", "created_at"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Email newsletter subscription record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "locale": { "type": "string", "enum": ["ar", "fr", "en"] },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["email", "locale", "created_at"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified store administrator profile and role.",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "display_name": { "type": "string", "maxLength": 140 },
+        "role": { "type": "string", "enum": ["owner", "staff"] },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["user_id", "role", "created_at"]
+    },
+    "AdminInvite": {
+      "title": "AdminInvite",
+      "description": "Owner-issued staff/co-admin invitation keyed by hashed email ID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["owner", "staff"] },
+        "invited_by": { "type": "string", "maxLength": 128 },
+        "created_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "email", "role", "invited_by", "created_at"]
+    },
+    "StoreMeta": {
+      "title": "StoreMeta",
+      "description": "Store initialization sentinels (claim status and initial seed marker).",
+      "type": "object",
+      "properties": {
+        "claimed": { "type": "boolean" },
+        "seeded": { "type": "boolean" },
+        "claimed_by": { "type": "string", "maxLength": 128 },
+        "updated_at": { "type": "string", "format": "date-time", "maxLength": 64 }
+      }
+    }
+  },
+  "firestore": {
+    "/store_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Singleton store settings document."
+    },
+    "/brands/{brandId}": {
+      "schema": { "$ref": "#/entities/Brand" },
+      "description": "Cosmetics and skincare brands."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Storefront product categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Storefront and admin product records."
+    },
+    "/product_variants/{variantId}": {
+      "schema": { "$ref": "#/entities/ProductVariant" },
+      "description": "Product shades, sizes, prices, and stock levels."
+    },
+    "/variant_images/{imageId}": {
+      "schema": { "$ref": "#/entities/VariantImage" },
+      "description": "Gallery images linked to variants."
+    },
+    "/pack_items/{itemId}": {
+      "schema": { "$ref": "#/entities/PackItem" },
+      "description": "Items included in bundle packs."
+    },
+    "/size_guides/{guideId}": {
+      "schema": { "$ref": "#/entities/SizeGuide" },
+      "description": "Size and shade guide entries."
+    },
+    "/delivery_zones/{zoneId}": {
+      "schema": { "$ref": "#/entities/DeliveryZone" },
+      "description": "Algerian wilaya home and stopdesk shipping rates."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupon definitions."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews (publicly readable once approved)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer COD orders (PII restricted to verified admins)."
+    },
+    "/order_items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Individual line items of placed orders."
+    },
+    "/order_tracking/{tokenId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Public tracking lookup keyed by unguessable UUID token."
+    },
+    "/blocked_phones/{phoneId}": {
+      "schema": { "$ref": "#/entities/BlockedPhone" },
+      "description": "Blocked buyer phone numbers (admin only)."
+    },
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter subscription emails (admin readable only)."
+    },
+    "/admin_users/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Store administrators and staff roles."
+    },
+    "/admin_invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/AdminInvite" },
+      "description": "Owner-managed staff and co-admin invitations."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/StoreMeta" },
+      "description": "Store ownership claim and one-time catalogue seed sentinels."
+    }
+  }
+}

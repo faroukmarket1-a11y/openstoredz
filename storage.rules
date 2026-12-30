@@ -1,0 +1,168 @@
+rules_version = '2';
+
+// Firebase Cloud Storage Security Rules for the storefront bucket.
+// Covers all storefront media categories under `/product-media`:
+// - Product & variant images: /product-media/products/{productId}/{fileName}
+// - Brand logos:              /product-media/brands/{brandId}/{fileName} (and legacy /products/brand/)
+// - Category images:          /product-media/categories/{categoryId}/{fileName}
+// - Store logo:               /product-media/store/{fileName}
+// - Store banners & hero:     /product-media/banners/{fileName}, /product-media/hero/{fileName}, /product-media/products/hero/{fileName}
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default-deny catch-all for every path not explicitly matched below.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Reject unauthenticated callers and Firebase Anonymous Authentication.
+    function isNonAnonymousUser() {
+      return isSignedIn() &&
+        'firebase' in request.auth.token &&
+        'sign_in_provider' in request.auth.token.firebase &&
+        request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Verify administrator role (`owner` or `staff`):
+    // 1. Signed Firebase Auth custom claim (`app_role in ['owner', 'staff']`, or legacy `role in ['owner', 'staff']`), OR
+    // 2. `admin_users/{uid}` in `(default)` Firestore (note: Cloud Storage rules only
+    //    support cross-service lookups against `(default)`).
+    function isAdmin() {
+      return isNonAnonymousUser() && (
+        (
+          'app_role' in request.auth.token &&
+          request.auth.token.app_role in ['owner', 'staff']
+        ) ||
+        (
+          'role' in request.auth.token &&
+          request.auth.token.role in ['owner', 'staff']
+        ) ||
+        (
+          firestore.exists(/databases/(default)/documents/admin_users/$(request.auth.uid)) &&
+          'role' in firestore.get(/databases/(default)/documents/admin_users/$(request.auth.uid)).data &&
+          firestore.get(/databases/(default)/documents/admin_users/$(request.auth.uid)).data.role in ['owner', 'staff']
+        )
+      );
+    }
+
+    function isValidFolderId(segment) {
+      return segment is string &&
+        segment.size() >= 1 &&
+        segment.size() <= 128 &&
+        segment.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidImageName(fileName) {
+      return fileName is string &&
+        fileName.size() >= 5 &&
+        fileName.size() <= 140 &&
+        fileName.matches('^[a-zA-Z0-9_\\-]+\\.(webp|jpg|jpeg|png|avif)$');
+    }
+
+    function isValidVideoName(fileName) {
+      return fileName is string &&
+        fileName.size() >= 5 &&
+        fileName.size() <= 140 &&
+        fileName.matches('^[a-zA-Z0-9_\\-]+\\.(mp4|webm)$');
+    }
+
+    function isValidImageUpload(maxBytes) {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= maxBytes &&
+        request.resource.contentType is string &&
+        request.resource.contentType.matches('^image/(webp|jpeg|jpg|png|avif)$');
+    }
+
+    function isValidHeroVideoUpload() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 25 * 1024 * 1024 &&
+        request.resource.contentType is string &&
+        request.resource.contentType in ['video/mp4', 'video/webm'];
+    }
+
+    // Homepage hero media & store banners (images <= 8 MB, MP4/WebM <= 25 MB).
+    match /product-media/products/hero/{fileName} {
+      allow get: if isValidImageName(fileName) || isValidVideoName(fileName);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && (
+        (isValidImageName(fileName) && isValidImageUpload(8 * 1024 * 1024)) ||
+        (isValidVideoName(fileName) && isValidHeroVideoUpload())
+      );
+      allow delete: if isAdmin() && (isValidImageName(fileName) || isValidVideoName(fileName));
+    }
+
+    match /product-media/hero/{fileName} {
+      allow get: if isValidImageName(fileName) || isValidVideoName(fileName);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && (
+        (isValidImageName(fileName) && isValidImageUpload(8 * 1024 * 1024)) ||
+        (isValidVideoName(fileName) && isValidHeroVideoUpload())
+      );
+      allow delete: if isAdmin() && (isValidImageName(fileName) || isValidVideoName(fileName));
+    }
+
+    match /product-media/banners/{fileName} {
+      allow get: if isValidImageName(fileName) || isValidVideoName(fileName);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && (
+        (isValidImageName(fileName) && isValidImageUpload(8 * 1024 * 1024)) ||
+        (isValidVideoName(fileName) && isValidHeroVideoUpload())
+      );
+      allow delete: if isAdmin() && (isValidImageName(fileName) || isValidVideoName(fileName));
+    }
+
+    // Storefront logo (<= 4 MB).
+    match /product-media/store/{fileName} {
+      allow get: if isValidImageName(fileName);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isValidImageName(fileName) &&
+        isValidImageUpload(4 * 1024 * 1024);
+      allow delete: if isAdmin() && isValidImageName(fileName);
+    }
+
+    // Brand logos (<= 4 MB).
+    match /product-media/brands/{brandId}/{fileName} {
+      allow get: if isValidFolderId(brandId) && isValidImageName(fileName);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isValidFolderId(brandId) &&
+        isValidImageName(fileName) &&
+        isValidImageUpload(4 * 1024 * 1024);
+      allow delete: if isAdmin() && isValidFolderId(brandId) && isValidImageName(fileName);
+    }
+
+    // Category images (<= 6 MB).
+    match /product-media/categories/{categoryId}/{fileName} {
+      allow get: if isValidFolderId(categoryId) && isValidImageName(fileName);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isValidFolderId(categoryId) &&
+        isValidImageName(fileName) &&
+        isValidImageUpload(6 * 1024 * 1024);
+      allow delete: if isAdmin() && isValidFolderId(categoryId) && isValidImageName(fileName);
+    }
+
+    // Published product & variant gallery images (and legacy brand/hero path compatibility, <= 8 MB).
+    match /product-media/products/{productId}/{fileName} {
+      allow get: if productId != 'hero' &&
+        isValidFolderId(productId) &&
+        isValidImageName(fileName);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        productId != 'hero' &&
+        isValidFolderId(productId) &&
+        isValidImageName(fileName) &&
+        isValidImageUpload(8 * 1024 * 1024);
+      allow delete: if isAdmin() &&
+        productId != 'hero' &&
+        isValidFolderId(productId) &&
+        isValidImageName(fileName);
+    }
+  }
+}
